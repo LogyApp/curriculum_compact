@@ -518,6 +518,11 @@ app.get("/api/aspirante", async (req, res) => {
       [id]
     );
 
+    const hijos = await query(
+      `SELECT nombre_completo, edad, conviven_juntos FROM Dynamic_Aspirante_Hijos WHERE id_aspirante = ? ORDER BY fecha_registro`,
+      [id]
+    );
+
     const referencias = await query(
       `SELECT tipo_referencia, nombre_completo, telefono, ocupacion, empresa, jefe_inmediato, cargo_jefe FROM Dynamic_hv_referencias WHERE id_aspirante = ? ORDER BY fecha_registro`,
       [id]
@@ -547,6 +552,7 @@ app.get("/api/aspirante", async (req, res) => {
       educacion,
       experiencia_laboral: experiencia,
       familiares,
+      hijos,
       referencias,
       contacto_emergencia,
       metas_personales,
@@ -787,6 +793,7 @@ app.post("/api/hv/registrar", async (req, res) => {
     educacion = [],
     experiencia_laboral = [],
     familiares = [],
+    hijos = [],
     referencias = [],
     contacto_emergencia = {},
     metas_personales = {},
@@ -971,6 +978,7 @@ app.post("/api/hv/registrar", async (req, res) => {
         conn.query(`DELETE FROM Dynamic_hv_educacion WHERE id_aspirante = ?`, [idAspirante]),
         conn.query(`DELETE FROM Dynamic_hv_experiencia_laboral WHERE id_aspirante = ?`, [idAspirante]),
         conn.query(`DELETE FROM Dynamic_hv_familiares WHERE id_aspirante = ?`, [idAspirante]),
+        conn.query(`DELETE FROM Dynamic_Aspirante_Hijos WHERE id_aspirante = ?`, [idAspirante]),
         conn.query(`DELETE FROM Dynamic_hv_referencias WHERE id_aspirante = ?`, [idAspirante]),
         conn.query(`DELETE FROM Dynamic_hv_contacto_emergencia WHERE id_aspirante = ?`, [idAspirante]),
         conn.query(`DELETE FROM Dynamic_hv_metas_personales WHERE id_aspirante = ?`, [idAspirante]),
@@ -1180,6 +1188,34 @@ app.post("/api/hv/registrar", async (req, res) => {
       console.log(`ℹ️ Familiares: Sin registros`);
     }
 
+    // 5.3b) Hijos (Dynamic_Aspirante_Hijos)
+    if (hijos && hijos.length > 0) {
+      console.log(`👶 Guardando ${hijos.length} hijos para: ${identificacion}`);
+      for (const h of hijos) {
+        if (!h.nombre_completo) continue;
+        await conn.query(
+          `
+          INSERT INTO Dynamic_Aspirante_Hijos (
+            id_aspirante,
+            nombre_completo,
+            edad,
+            conviven_juntos
+          )
+          VALUES (?,?,?,?)
+          `,
+          [
+            idAspirante,
+            h.nombre_completo || null,
+            h.edad != null && h.edad !== '' ? parseInt(h.edad) : null,
+            h.conviven_juntos == 1 || h.conviven_juntos === '1' || h.conviven_juntos === true ? 1 : 0
+          ]
+        );
+      }
+      console.log(`✅ Hijos: ${hijos.length} registros guardados en Dynamic_Aspirante_Hijos`);
+    } else {
+      console.log(`ℹ️ Hijos: Sin registros`);
+    }
+
     // 5.4) Referencias (Dynamic_hv_referencias)
     if (referencias && referencias.length > 0) {
       for (const ref of referencias) {
@@ -1379,8 +1415,17 @@ app.post("/api/hv/registrar", async (req, res) => {
       }
     );
 
+    const todosFamiliares = [
+      ...(familiares || []),
+      ...(hijos || []).filter(h => h.nombre_completo).map(h => ({
+        nombre_completo: h.nombre_completo,
+        parentesco: 'Hijo(a)',
+        edad: h.edad != null ? String(h.edad) : ''
+      }))
+    ];
+
     const FAMILIARES_LIST = toHtmlList(
-      familiares,
+      todosFamiliares,
       f => `${escapeHtml(f.nombre_completo || "")} — ${escapeHtml(f.parentesco || "")} • ${escapeHtml(String(f.edad || ""))}`
     );
 

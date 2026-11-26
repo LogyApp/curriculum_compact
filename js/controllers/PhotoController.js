@@ -85,6 +85,68 @@ function validarFotoSiAplica() {
     return true;
 }
 
+// Image compression helper using HTML5 canvas
+function compressImage(file, maxWidth = 1200, maxHeight = 1200, quality = 0.8) {
+    if (!file || !file.type.startsWith('image/')) return Promise.resolve(file);
+
+    return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+                let { width, height } = img;
+
+                // If already within dimensions and file is light (<300KB), keep as-is
+                if (width <= maxWidth && height <= maxHeight && file.size < 300 * 1024) {
+                    resolve(file);
+                    return;
+                }
+
+                if (width > height) {
+                    if (width > maxWidth) {
+                        height = Math.round((height * maxWidth) / width);
+                        width = maxWidth;
+                    }
+                } else {
+                    if (height > maxHeight) {
+                        width = Math.round((width * maxHeight) / height);
+                        height = maxHeight;
+                    }
+                }
+
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, width, height);
+                ctx.drawImage(img, 0, 0, width, height);
+
+                canvas.toBlob(
+                    (blob) => {
+                        if (!blob || blob.size >= file.size) {
+                            resolve(file);
+                        } else {
+                            const compressedFile = new File([blob], file.name.replace(/\.[^.]+$/, '.jpg'), {
+                                type: 'image/jpeg',
+                                lastModified: Date.now()
+                            });
+                            console.log(`[PhotoController] Foto optimizada: ${(file.size / 1024).toFixed(0)}KB -> ${(compressedFile.size / 1024).toFixed(0)}KB`);
+                            resolve(compressedFile);
+                        }
+                    },
+                    'image/jpeg',
+                    quality
+                );
+            };
+            img.onerror = () => resolve(file);
+            img.src = e.target.result;
+        };
+        reader.onerror = () => resolve(file);
+        reader.readAsDataURL(file);
+    });
+}
+
 async function uploadPhoto() {
     const photoInput = document.getElementById('photo_input');
     const file = photoInput?.files?.[0];
@@ -94,13 +156,16 @@ async function uploadPhoto() {
     if (!identVal) throw new Error('Primero ingresa tu número de identificación.');
     if (!file) throw new Error('Selecciona un archivo antes de subir.');
     if (!file.type.startsWith('image/')) throw new Error('Solo se aceptan imágenes (JPG/PNG).');
-    if (file.size > 5 * 1024 * 1024) throw new Error('La imagen excede el límite de 5 MB.');
+    if (file.size > 12 * 1024 * 1024) throw new Error('La imagen excede el límite de 12 MB.');
+
+    setUploadingState(true, 'Optimizando foto...');
+    const fileToUpload = await compressImage(file);
 
     setUploadingState(true, 'Subiendo foto...');
     try {
         const fd = new FormData();
         fd.append('identificacion', identVal);
-        fd.append('photo', file);
+        fd.append('photo', fileToUpload);
         const resp = await fetch(`${API_URL_BASE}/hv/upload-photo`, { method: 'POST', body: fd });
         const ct = resp.headers.get('content-type') || '';
         if (!ct.includes('application/json')) {

@@ -276,7 +276,8 @@ async function main() {
 
             await query(
                 `INSERT INTO Dynamic_hv_documentos (id_aspirante, id_config_doc, gcs_path, estado, fuente, observaciones)
-                 VALUES (?, 30, ?, 'Aprobado', 'Sistema-Backfill', 'Regenerado por script de backfill 2026-07')`,
+                 VALUES (?, 30, ?, 'Aprobado', 'Sistema', 'Regenerado por backfill')
+                 ON DUPLICATE KEY UPDATE gcs_path = VALUES(gcs_path), estado = 'Aprobado', fecha_actualizacion = NOW()`,
                 [id_aspirante, pdfResult.destName]
             );
 
