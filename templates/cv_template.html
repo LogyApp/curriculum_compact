@@ -1,383 +1,540 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Hoja de Vida - Logyser</title>
-
+  <meta charset="utf-8">
+  <title>Hoja de Vida — LOG&amp;SER</title>
   <style>
-    :root{
-      --blue:#000B59;
-      --orange:#F55400;
-      --text:#111;
-      --muted:#5f6368;
-      --border:#d9dbe8;
-      --bg:#ffffff;
-      --soft:#f5f7fb;
+    @page {
+      size: A4;
+      margin: 10mm;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: #0f172a;
+      background: #ffffff;
+      font-size: 8.8pt;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* PDF page */
-    @page { size: A4; margin: 12mm; }
-
-    *{ box-sizing:border-box; }
-    body{
-      margin:0;
-      font-family: Arial, Helvetica, sans-serif;
-      color:var(--text);
-      background:var(--bg);
-      font-size:12px;
-      line-height:1.35;
+    .rdoc {
+      width: 100%;
     }
 
-    .page{
-      width:100%;
+    /* ENCABEZADO INSTITUCIONAL */
+    .rdoc .doc-header-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+      border: 1px solid #cbd5e1;
+    }
+    .rdoc .doc-header-table td {
+      border: 1px solid #cbd5e1;
+      vertical-align: middle;
+    }
+    .rdoc .header-logo-cell {
+      width: 24%;
+      text-align: center;
+      padding: 6px 10px;
+      background: #ffffff;
+    }
+    .rdoc .logo-img {
+      height: 48px;
+      max-width: 160px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+    .rdoc .header-title-cell {
+      width: 56%;
+      background: #e6edf7;
+      text-align: center;
+      padding: 8px 12px;
+    }
+    .rdoc .doc-title {
+      font-size: 11pt;
+      font-weight: 800;
+      color: #000b59;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+    .rdoc .doc-subtitle {
+      font-size: 8pt;
+      font-weight: 700;
+      color: #c2410c;
+      margin-top: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .rdoc .doc-subdetail {
+      font-size: 7pt;
+      color: #475569;
+      font-weight: 600;
+      margin-top: 1px;
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+    }
+    .rdoc .header-meta-cell {
+      width: 20%;
+      padding: 6px 8px;
+      font-size: 7.8pt;
+      text-align: center;
+      background: #f8fafc;
+      color: #1e293b;
+      line-height: 1.35;
+    }
+    .rdoc .meta-code {
+      font-weight: 800;
+      color: #000b59;
+      font-size: 8.5pt;
+      min-height: 12px;
+    }
+    .rdoc .meta-ver {
+      color: #334155;
+      font-weight: 600;
+    }
+    .rdoc .meta-date {
+      color: #64748b;
+      font-size: 7.5pt;
     }
 
-    /* Header */
-    .header{
-      display:flex;
-      justify-content:space-between;
-      gap:14px;
-      align-items:flex-start;
-      padding-bottom:12px;
-      border-bottom:3px solid var(--orange);
-      margin-bottom:12px;
-    }
-
-    .header-left{
-      display:flex;
-      gap:12px;
-      align-items:flex-start;
-      min-width:0;
-    }
-
-    .photo{
-      width:92px;
-      height:92px;
-      border:1px solid var(--border);
-      border-radius:12px;
-      object-fit:cover;
-      background:#fff;
-      flex:0 0 auto;
-    }
-
-    .title{
-      min-width:0;
-    }
-
-    .name{
-      margin:0;
-      color:var(--blue);
-      font-size:18px;
-      line-height:1.15;
-      letter-spacing:.2px;
-      word-break:break-word;
-    }
-
-    .meta{
-      margin-top:6px;
-      color:var(--muted);
-      font-size:11px;
-    }
-
-    .meta .line{
-      margin:2px 0;
-      word-break:break-word;
-    }
-
-    .pill{
-      display:inline-block;
-      padding:2px 8px;
-      border-radius:999px;
-      font-size:10px;
-      font-weight:700;
-      background:rgba(245,84,0,.12);
-      color:var(--orange);
-      border:1px solid rgba(245,84,0,.35);
-      vertical-align:middle;
-      margin-right:6px;
-    }
-
-    .id-accent{
-      color:var(--orange);
-      font-weight:800;
-      letter-spacing:.3px;
-    }
-
-    .logo{
-      height:60px; /* ✅ más grande */
-      width:auto;
-      object-fit:contain;
-      flex:0 0 auto;
-    }
-
-    /* Layout sections */
-    .grid-2{
-      display:grid;
-      grid-template-columns: 1fr 1fr;
-      gap:10px;
-      margin-bottom:10px;
-    }
-
-    .section{
-      border:1px solid var(--border);
-      background:#fff;
-      border-radius:14px;
-      padding:10px 12px;
-      margin-bottom:10px;
+    /* CARD PERFIL ASPIRANTE */
+    .rdoc .profile-card {
+      display: table;
+      width: 100%;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 11px;
       page-break-inside: avoid;
     }
-
-    .section-title{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      margin:0 0 8px;
-      padding-bottom:6px;
-      border-bottom:2px solid rgba(245,84,0,.75);
+    .rdoc .profile-photo-cell {
+      display: table-cell;
+      width: 82px;
+      vertical-align: middle;
+      padding-right: 12px;
+    }
+    .rdoc .profile-photo {
+      width: 76px;
+      height: 76px;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      object-fit: cover;
+      display: block;
+      background: #ffffff;
+    }
+    .rdoc .profile-info-cell {
+      display: table-cell;
+      vertical-align: middle;
+    }
+    .rdoc .asp-name {
+      font-size: 13pt;
+      font-weight: 800;
+      color: #000b59;
+      text-transform: uppercase;
+      line-height: 1.2;
+      margin-bottom: 3px;
+    }
+    .rdoc .asp-pills {
+      margin-bottom: 4px;
+      font-size: 8pt;
+      color: #334155;
+    }
+    .rdoc .badge-id {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 800;
+      background: #fff0eb;
+      color: #c2410c;
+      border: 1px solid #fed7aa;
+      margin-right: 6px;
+      font-size: 8pt;
+    }
+    .rdoc .asp-meta-line {
+      font-size: 8pt;
+      color: #475569;
+      line-height: 1.35;
+    }
+    .rdoc .asp-meta-line strong {
+      color: #0f172a;
     }
 
-    .section-title h3{
-      margin:0;
-      color:var(--blue);
-      font-size:13px;
+    /* SECCIONES Y TÍTULOS */
+    .rdoc .section-block {
+      margin-bottom: 10px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .rdoc .section-title {
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: #000b59;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding-bottom: 3px;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 6px;
+    }
+    .rdoc .section-title::before {
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 11px;
+      background: #f55400;
+      border-radius: 2px;
+      margin-right: 6px;
+      vertical-align: -1px;
     }
 
-    .section-badge{
-      font-size:10px;
-      color:var(--orange);
-      font-weight:800;
-      letter-spacing:.2px;
+    /* GRID DE DATOS (TABLA) */
+    .rdoc .data-grid {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      overflow: hidden;
+      font-size: 8pt;
+    }
+    .rdoc .data-grid td {
+      padding: 4px 8px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+    .rdoc .data-grid tr:last-child td {
+      border-bottom: none;
+    }
+    .rdoc .data-grid tr:nth-child(even) td {
+      background: #fafafa;
+    }
+    .rdoc .data-label {
+      font-weight: 700;
+      color: #64748b;
+      border-right: 1px solid #f1f5f9;
+      width: 20%;
+      background: #f8fafc;
+    }
+    .rdoc .data-val {
+      font-weight: 600;
+      color: #0f172a;
+      width: 30%;
     }
 
-    /* Key/Value rows */
-    .kv{
-      display:grid;
-      grid-template-columns: 160px 1fr;
-      gap:4px 10px;
-      align-items:start;
+    /* LISTAS ENRIQUECIDAS (Educación, Experiencia, etc.) */
+    .rdoc .rich-box {
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      background: #ffffff;
+      padding: 6px 10px;
+      font-size: 8pt;
+    }
+    .rdoc .rich-box .list-item {
+      padding: 4px 6px 4px 8px;
+      margin-bottom: 4px;
+      border-left: 3px solid #f55400;
+      background: #f8fafc;
+      border-radius: 0 4px 4px 0;
+      line-height: 1.35;
+    }
+    .rdoc .rich-box .list-item:last-child {
+      margin-bottom: 0;
+    }
+    .rdoc .rich-box strong {
+      color: #000b59;
+    }
+    .rdoc .rich-box .muted {
+      color: #64748b;
+    }
+    .rdoc .rich-box .small {
+      color: #94a3b8;
+      font-style: italic;
     }
 
-    .k{ font-weight:700; color:#333; }
-    .v{ color:#111; word-break:break-word; }
-
-    .hr{
-      height:1px;
-      background:var(--border);
-      margin:10px 0;
+    /* COLUMNAS DOBLES */
+    .rdoc .cols-2 {
+      display: table;
+      width: 100%;
+      table-layout: fixed;
+      margin-bottom: 10px;
+    }
+    .rdoc .col-item {
+      display: table-cell;
+      vertical-align: top;
+      width: 50%;
+    }
+    .rdoc .col-item:first-child {
+      padding-right: 6px;
+    }
+    .rdoc .col-item:last-child {
+      padding-left: 6px;
     }
 
-    /* Lists */
-    .rich{
-      color:#111;
+    /* FIRMA */
+    .rdoc .sig-single {
+      width: 52%;
+      margin: 8px auto 0 auto;
+      text-align: center;
+      page-break-inside: avoid;
+      break-inside: avoid;
     }
-    .rich strong{
-      color:var(--blue);
+    .rdoc .sig-role {
+      font-size: 7.5pt;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 3px;
     }
-    .rich .muted{
-      color:var(--muted);
+    .rdoc .sig-img-wrap {
+      height: 72px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      margin-bottom: 3px;
     }
-    .rich > div{
-      margin:8px 0;
-      padding-left:8px;
-      border-left:3px solid rgba(245,84,0,.35);
+    .rdoc .sig-img-wrap img {
+      max-height: 68px;
+      max-width: 220px;
+      margin: 0 auto !important;
+      object-fit: contain;
+    }
+    .rdoc .sig-line {
+      border-top: 1.5px solid #000b59;
+      margin-bottom: 4px;
+    }
+    .rdoc .sig-name {
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: #000b59;
+      text-transform: uppercase;
+    }
+    .rdoc .sig-details {
+      font-size: 7.2pt;
+      color: #64748b;
+      line-height: 1.3;
     }
 
-    /* Signature */
-    .signature{
-      display:flex;
-      flex-direction:column;
-      align-items:center;
-      gap:6px;
+    /* FOOTER */
+    .rdoc .doc-footer {
+      margin-top: 14px;
+      text-align: center;
+      page-break-inside: avoid;
+      break-inside: avoid;
     }
-    .signature-img{
-      width:260px;
-      max-width:260px;
-      height:auto;
-      display:block;
-      margin:0 auto;
-      border:1px solid var(--border);
-      border-radius:12px;
-      padding:6px;
-      background:#fff;
-      object-fit:contain;
+    .rdoc .doc-footer .line {
+      height: 2px;
+      background: #f55400;
+      border-radius: 1px;
+      margin-bottom: 5px;
     }
-    .signature-label{
-      font-size:11px;
-      color:var(--muted);
-      text-align:center;
+    .rdoc .doc-footer .addr {
+      color: #000b59;
+      font-size: 7.2pt;
+      line-height: 1.35;
+      letter-spacing: 0.3px;
+      font-weight: 600;
     }
-
-    /* Footer */
-    .footer{
-      margin-top:10px;
-      text-align:center;
-      color:var(--muted);
-      font-size:10px;
+    .rdoc .doc-footer .legal {
+      color: #94a3b8;
+      font-size: 6.6pt;
+      margin-top: 1px;
     }
   </style>
 </head>
 
 <body>
-  <div class="page">
+<div class="rdoc">
 
-    <!-- HEADER -->
-    <div class="header">
-      <div class="header-left">
-        <img class="photo" src="{{PHOTO_URL}}" alt="Foto" />
-        <div class="title">
-          <h1 class="name">{{NOMBRE_COMPLETO}}</h1>
+  <!-- ENCABEZADO INSTITUCIONAL -->
+  <table class="doc-header-table">
+    <tr>
+      <td class="header-logo-cell">
+        <img src="{{LOGO_URL}}" alt="LOG&amp;SER" class="logo-img">
+      </td>
+      <td class="header-title-cell">
+        <div class="doc-title">FORMATO HOJA DE VIDA</div>
+        <div class="doc-subtitle">GESTIÓN DE TALENTO HUMANO</div>
+        <div class="doc-subdetail">REGISTRO Y PERFIL DEL ASPIRANTE / COLABORADOR</div>
+      </td>
+      <td class="header-meta-cell">
+        <div class="meta-code">{{CODIGO_FORMATO}}</div>
+        <div class="meta-ver">Versión {{VERSION_FORMATO}}</div>
+        <div class="meta-date">{{FECHA_VERSION}}</div>
+      </td>
+    </tr>
+  </table>
 
-          <div class="meta">
-            <div class="line">
-              <span class="pill">{{TIPO_ID}}</span>
-              <span class="id-accent">{{IDENTIFICACION}}</span>
-            </div>
-            <div class="line">{{CIUDAD_RESIDENCIA}} • {{TELEFONO}}</div>
-            <div class="line">{{CORREO}}</div>
-          </div>
-        </div>
-      </div>
-
-      <img class="logo" src="{{LOGO_URL}}" alt="Logo Logyser" />
+  <!-- CARD PERFIL ASPIRANTE -->
+  <div class="profile-card">
+    <div class="profile-photo-cell">
+      <img class="profile-photo" src="{{PHOTO_URL}}" alt="Foto de perfil">
     </div>
-
-    <!-- BLOQUE SUPERIOR (2 columnas) -->
-    <div class="grid-2">
-      <div class="section">
-        <div class="section-title">
-          <h3>Datos personales</h3>
-          <span class="section-badge">LOGYSER</span>
-        </div>
-
-        <div class="kv">
-          <div class="k">Fecha nacimiento:</div><div class="v">{{FECHA_NACIMIENTO}}</div>
-          <div class="k">Lugar nacimiento:</div><div class="v">{{LUGAR_NACIMIENTO}}</div>
-          <div class="k">Fecha expedición:</div><div class="v">{{FECHA_EXPEDICION}}</div>
-          <div class="k">Estado civil:</div><div class="v">{{ESTADO_CIVIL}}</div>
-          <div class="k">RH:</div><div class="v">{{RH}}</div>
-          <div class="k">EPS:</div><div class="v">{{EPS}}</div>
-          <div class="k">AFP:</div><div class="v">{{AFP}}</div>
-          <div class="k">Talla camisa:</div><div class="v">{{CAMISA_TALLA}}</div>
-          <div class="k">Talla pantalón:</div><div class="v">{{TALLA_PANTALON}}</div>
-          <div class="k">Talla zapatos:</div><div class="v">{{ZAPATOS_TALLA}}</div>
-        </div>
+    <div class="profile-info-cell">
+      <div class="asp-name">{{NOMBRE_COMPLETO}}</div>
+      <div class="asp-pills">
+        <span class="badge-id">{{TIPO_ID}} {{IDENTIFICACION}}</span>
+        <span><strong>Residencia:</strong> {{CIUDAD_RESIDENCIA}}</span> &bull;
+        <span><strong>Teléfono:</strong> {{TELEFONO}}</span>
       </div>
-
-      <div class="section">
-        <div class="section-title">
-          <h3>Contacto</h3>
-          <span class="section-badge" style="color:var(--orange)">EMERGENCIA</span>
-        </div>
-
-        <div class="kv">
-          <div class="k">Contacto emergencia:</div><div class="v">{{CONTACTO_EMERGENCIA}}</div>
-          <div class="k">Dirección:</div><div class="v">{{DIRECCION}}</div>
-        </div>
-      </div>
+      <div class="asp-meta-line"><strong>Correo:</strong> {{CORREO}}</div>
+      <div class="asp-meta-line"><strong>Dirección:</strong> {{DIRECCION}}</div>
     </div>
+  </div>
 
-    <!-- EXPERIENCIA -->
-    <div class="section">
-      <div class="section-title">
-        <h3>Experiencia</h3>
-        <span class="section-badge">LABORAL</span>
-      </div>
-      <div class="rich">
-        {{EXPERIENCIA_LIST}}
-      </div>
+  <!-- SECCIÓN 1: DATOS PERSONALES Y DOTACIÓN -->
+  <div class="section-block">
+    <div class="section-title">Datos Personales y Dotación</div>
+    <table class="data-grid">
+      <tr>
+        <td class="data-label">Fecha Nacimiento</td>
+        <td class="data-val">{{FECHA_NACIMIENTO}}</td>
+        <td class="data-label">Lugar Nacimiento</td>
+        <td class="data-val">{{LUGAR_NACIMIENTO}}</td>
+      </tr>
+      <tr>
+        <td class="data-label">Fecha Expedición</td>
+        <td class="data-val">{{FECHA_EXPEDICION}}</td>
+        <td class="data-label">Estado Civil</td>
+        <td class="data-val">{{ESTADO_CIVIL}}</td>
+      </tr>
+      <tr>
+        <td class="data-label">Grupo Sanguíneo (RH)</td>
+        <td class="data-val">{{RH}}</td>
+        <td class="data-label">EPS</td>
+        <td class="data-val">{{EPS}}</td>
+      </tr>
+      <tr>
+        <td class="data-label">AFP (Pensión)</td>
+        <td class="data-val">{{AFP}}</td>
+        <td class="data-label">Tallas (Camisa / Pantalón / Calzado)</td>
+        <td class="data-val">{{CAMISA_TALLA}} / {{TALLA_PANTALON}} / {{ZAPATOS_TALLA}}</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- SECCIÓN 2: CONTACTO DE EMERGENCIA -->
+  <div class="section-block">
+    <div class="section-title">Contacto de Emergencia</div>
+    <table class="data-grid">
+      <tr>
+        <td class="data-label" style="width:25%">Contacto / Parentesco / Teléfono</td>
+        <td class="data-val">{{CONTACTO_EMERGENCIA}}</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- SECCIÓN 3: FORMACIÓN ACADÉMICA -->
+  <div class="section-block">
+    <div class="section-title">Formación Académica</div>
+    <div class="rich-box">
+      {{EDUCACION_LIST}}
     </div>
+  </div>
 
-    <!-- EDUCACIÓN -->
-    <div class="section">
-      <div class="section-title">
-        <h3>Educación</h3>
-        <span class="section-badge">FORMACIÓN</span>
-      </div>
-      <div class="rich">
-        {{EDUCACION_LIST}}
-      </div>
+  <!-- SECCIÓN 4: EXPERIENCIA LABORAL -->
+  <div class="section-block">
+    <div class="section-title">Experiencia Laboral</div>
+    <div class="rich-box">
+      {{EXPERIENCIA_LIST}}
     </div>
+  </div>
 
-    <!-- FAMILIARES + REFERENCIAS -->
-    <div class="grid-2">
-      <div class="section">
-        <div class="section-title">
-          <h3>Familiares</h3>
-          <span class="section-badge">NÚCLEO</span>
-        </div>
-        <div class="rich">
+  <!-- SECCIÓN 5: FAMILIARES Y REFERENCIAS (2 Columnas) -->
+  <div class="cols-2">
+    <div class="col-item">
+      <div class="section-block">
+        <div class="section-title">Composición Familiar e Hijos</div>
+        <div class="rich-box">
           {{FAMILIARES_LIST}}
         </div>
       </div>
-
-      <div class="section">
-        <div class="section-title">
-          <h3>Referencias</h3>
-          <span class="section-badge">CONTACTOS</span>
-        </div>
-        <div class="rich">
+    </div>
+    <div class="col-item">
+      <div class="section-block">
+        <div class="section-title">Referencias</div>
+        <div class="rich-box">
           {{REFERENCIAS_LIST}}
         </div>
       </div>
     </div>
-
-    <!-- METAS -->
-    <div class="section">
-      <div class="section-title">
-        <h3>Metas</h3>
-        <span class="section-badge">CORTO • MEDIANO • LARGO</span>
-      </div>
-      <div class="rich">
-        {{METAS}}
-      </div>
-    </div>
-
-    <!-- SEGURIDAD -->
-    <div class="section">
-      <div class="section-title">
-        <h3>Cuestionario de Seguridad</h3>
-        <span class="section-badge">PERSONAL</span>
-      </div>
-
-      <div class="kv">
-        <div class="k">Llamados de atención:</div><div class="v">{{SEG_LLAMADOS}}</div>
-        <div class="k">Detalle:</div><div class="v">{{SEG_DETALLE_LLAMADOS}}</div>
-
-        <div class="k">Accidente laboral:</div><div class="v">{{SEG_ACCIDENTE}}</div>
-        <div class="k">Detalle:</div><div class="v">{{SEG_DETALLE_ACCIDENTE}}</div>
-
-        <div class="k">Enfermedad importante:</div><div class="v">{{SEG_ENFERMEDAD}}</div>
-        <div class="k">Detalle:</div><div class="v">{{SEG_DETALLE_ENFERMEDAD}}</div>
-
-        <div class="k">Consume alcohol:</div><div class="v">{{SEG_ALCOHOL}}</div>
-        <div class="k">Frecuencia:</div><div class="v">{{SEG_FRECUENCIA}}</div>
-
-        <div class="k">Familiar en empresa:</div><div class="v">{{SEG_FAMILIAR}}</div>
-        <div class="k">Detalle:</div><div class="v">{{SEG_DETALLE_FAMILIAR}}</div>
-
-        <div class="k">Información falsa:</div><div class="v">{{SEG_INFO_FALSA}}</div>
-        <div class="k">Acepta polígrafo:</div><div class="v">{{SEG_POLIGRAFO}}</div>
-
-        <div class="k">Fortalezas:</div><div class="v">{{SEG_FORTALEZAS}}</div>
-        <div class="k">Aspectos a mejorar:</div><div class="v">{{SEG_MEJORAR}}</div>
-        <div class="k">Resolución problemas:</div><div class="v">{{SEG_RESOLUCION}}</div>
-        <div class="k">Observaciones:</div><div class="v">{{SEG_OBSERVACIONES}}</div>
-      </div>
-    </div>
-
-    <!-- FIRMA (al final, centrada) -->
-    <div class="section">
-      <div class="signature">
-        <img class="signature-img" src="{{FIRMA_URL}}" alt="Firma" />
-        <div class="signature-label">Firma</div>
-      </div>
-    </div>
-
-    <div class="footer">
-      Logyser • Hoja de vida generada el {{FECHA_GENERACION}}
-    </div>
-
   </div>
+
+  <!-- SECCIÓN 6: METAS -->
+  <div class="section-block">
+    <div class="section-title">Metas Personales y Laborales</div>
+    <div class="rich-box">
+      {{METAS}}
+    </div>
+  </div>
+
+  <!-- SECCIÓN 7: CUESTIONARIO DE SEGURIDAD -->
+  <div class="section-block">
+    <div class="section-title">Cuestionario de Seguridad y Cumplimiento</div>
+    <table class="data-grid">
+      <tr>
+        <td class="data-label">¿Ha tenido llamados de atención?</td>
+        <td class="data-val">{{SEG_LLAMADOS}} ({{SEG_DETALLE_LLAMADOS}})</td>
+        <td class="data-label">¿Ha tenido accidentes laborales?</td>
+        <td class="data-val">{{SEG_ACCIDENTE}} ({{SEG_DETALLE_ACCIDENTE}})</td>
+      </tr>
+      <tr>
+        <td class="data-label">¿Enfermedades de importancia?</td>
+        <td class="data-val">{{SEG_ENFERMEDAD}} ({{SEG_DETALLE_ENFERMEDAD}})</td>
+        <td class="data-label">¿Consume bebidas alcohólicas?</td>
+        <td class="data-val">{{SEG_ALCOHOL}} ({{SEG_FRECUENCIA}})</td>
+      </tr>
+      <tr>
+        <td class="data-label">¿Familiares en la empresa?</td>
+        <td class="data-val">{{SEG_FAMILIAR}} ({{SEG_DETALLE_FAMILIAR}})</td>
+        <td class="data-label">¿Acepta prueba de polígrafo?</td>
+        <td class="data-val">{{SEG_POLIGRAFO}}</td>
+      </tr>
+      <tr>
+        <td class="data-label">Información falsa / Veracidad</td>
+        <td class="data-val">{{SEG_INFO_FALSA}}</td>
+        <td class="data-label">Fortalezas reportadas</td>
+        <td class="data-val">{{SEG_FORTALEZAS}}</td>
+      </tr>
+      <tr>
+        <td class="data-label">Aspectos por mejorar</td>
+        <td class="data-val">{{SEG_MEJORAR}}</td>
+        <td class="data-label">Resolución de problemas</td>
+        <td class="data-val">{{SEG_RESOLUCION}}</td>
+      </tr>
+      <tr>
+        <td class="data-label">Observaciones generales</td>
+        <td class="data-val" colspan="3">{{SEG_OBSERVACIONES}}</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- FIRMA DIGITAL -->
+  <div class="sig-single">
+    <div class="sig-role">Firma del Aspirante / Colaborador</div>
+    <div class="sig-img-wrap">
+      <img src="{{FIRMA_URL}}" alt="Firma Digital">
+    </div>
+    <div class="sig-line"></div>
+    <div class="sig-name">{{NOMBRE_COMPLETO}}</div>
+    <div class="sig-details">{{TIPO_ID}} {{IDENTIFICACION}} &bull; Fecha: {{FECHA_GENERACION}}</div>
+  </div>
+
+  <!-- PIE DE PÁGINA INSTITUCIONAL -->
+  <div class="doc-footer">
+    <div class="line"></div>
+    <div class="addr">DIAGONAL 74B No. 33° 51-55 — ANTIGUA TRANSVERSAL 39° No 70° 51-55 — LAURELES - MEDELLÍN</div>
+    <div class="legal">Apoyo Logístico y Operativo S.A.S. &bull; Documento electrónico generado bajo la Ley 527 de 1999 &bull; Generado el {{FECHA_GENERACION}}</div>
+  </div>
+
+</div>
 </body>
 </html>

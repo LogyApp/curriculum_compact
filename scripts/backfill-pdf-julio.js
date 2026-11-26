@@ -267,6 +267,7 @@ async function main() {
                 bucket,
                 bucketName: GCS_BUCKET,
                 deleteOldFiles: false, // no había PDF previo que limpiar
+                pool
             });
 
             await query(

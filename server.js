@@ -1592,7 +1592,8 @@ app.post("/api/hv/registrar", async (req, res) => {
           idHv: idAspirante,
           bucket,
           bucketName: GCS_BUCKET,
-          deleteOldFiles: true
+          deleteOldFiles: true,
+          pool
         });
         pdfUrl = pdfResult.publicUrl;
 

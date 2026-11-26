@@ -18,14 +18,21 @@ const ALT_TEMPLATE_PATH = path.join(__dirname, "templates", "hoja-vida-template.
 //  FUNCIONES AUXILIARES
 // ==========================================
 
-async function renderHtmlFromTemplate(templatePath, data) {
-  let html = await fs.readFile(templatePath, "utf8");
-  // Simple placeholder replacement: {{KEY}}
+function replacePlaceholders(html, data) {
+  let rendered = html;
   Object.entries(data).forEach(([k, v]) => {
     const re = new RegExp(`{{\\s*${k}\\s*}}`, "g");
-    html = html.replace(re, v != null ? String(v) : "");
+    rendered = rendered.replace(re, v != null ? String(v) : "");
   });
-  return html;
+  return rendered;
+}
+
+async function renderHtmlFromTemplate(templatePathOrHtml, data) {
+  let html = templatePathOrHtml;
+  if (!templatePathOrHtml.includes("<html") && !templatePathOrHtml.includes("<style>")) {
+    html = await fs.readFile(templatePathOrHtml, "utf8");
+  }
+  return replacePlaceholders(html, data);
 }
 
 async function htmlToPdfBuffer(html) {
@@ -69,7 +76,8 @@ export async function generateAndUploadPdf({
   idHv,
   bucket,
   bucketName,
-  deleteOldFiles = true
+  deleteOldFiles = true,
+  pool = null
 }) {
   console.log(`📄 [PDF Generator] Iniciando para: ${identificacion}, ID_HV: ${idHv || 'no proporcionado'}`);
 
@@ -122,24 +130,56 @@ export async function generateAndUploadPdf({
       }
     }
 
-    // ========== ENCONTRAR PLANTILLA ==========
-    let templatePath = null;
+    // ========== 1. OBTENER PLANTILLA (DINÁMICA DESDE Maestro_Plantillas O FALLBACK LOCAL) ==========
+    let templateHtml = null;
+    let templateMeta = {
+      codigo_formato: "",
+      version_formato: "2",
+      fecha_version: "26/11/2026"
+    };
 
-    // Primero intentar con cv_template.html
-    if (await fileExists(TEMPLATE_PATH)) {
-      templatePath = TEMPLATE_PATH;
-      console.log(`📋 Plantilla encontrada: cv_template.html`);
+    if (pool) {
+      try {
+        console.log(`🔍 [PDF Generator] Consultando plantilla en Maestro_Plantillas...`);
+        const [tplRows] = await pool.query(
+          `SELECT contenido_html, codigo_formato, version_formato, fecha_version
+           FROM Maestro_Plantillas
+           WHERE nombre_proceso = 'hoja_de_vida' AND activo = 1
+           ORDER BY id_plantilla DESC LIMIT 1`
+        );
+        if (tplRows && tplRows.length > 0 && tplRows[0].contenido_html) {
+          templateHtml = tplRows[0].contenido_html;
+          templateMeta.codigo_formato = tplRows[0].codigo_formato || "";
+          templateMeta.version_formato = tplRows[0].version_formato || "2";
+          if (tplRows[0].fecha_version) {
+            const f = new Date(tplRows[0].fecha_version);
+            templateMeta.fecha_version = !isNaN(f.getTime())
+              ? f.toLocaleDateString("es-CO", { timeZone: "UTC" })
+              : String(tplRows[0].fecha_version);
+          }
+          console.log(`📋 [Plantilla Dinámica] Cargada desde Maestro_Plantillas (v${templateMeta.version_formato})`);
+        } else {
+          console.log(`ℹ️ [PDF Generator] No se encontró plantilla activa en Maestro_Plantillas para 'hoja_de_vida'.`);
+        }
+      } catch (dbErr) {
+        console.warn(`⚠️ Error consultando Maestro_Plantillas: ${dbErr.message}. Se usará plantilla local.`);
+      }
     }
-    // Si no existe, intentar con hoja-vida-template.html
-    else if (await fileExists(ALT_TEMPLATE_PATH)) {
-      templatePath = ALT_TEMPLATE_PATH;
-      console.log(`📋 Plantilla alternativa encontrada: hoja-vida-template.html`);
-    }
-    // Si ninguna existe, ERROR
-    else {
-      throw new Error(`❌ No se encontró ninguna plantilla. Buscada en:
-        1. ${TEMPLATE_PATH}
-        2. ${ALT_TEMPLATE_PATH}`);
+
+    if (!templateHtml) {
+      let templatePath = null;
+      if (await fileExists(TEMPLATE_PATH)) {
+        templatePath = TEMPLATE_PATH;
+        console.log(`📋 Plantilla fallback encontrada: cv_template.html`);
+      } else if (await fileExists(ALT_TEMPLATE_PATH)) {
+        templatePath = ALT_TEMPLATE_PATH;
+        console.log(`📋 Plantilla fallback alternativa encontrada: hoja-vida-template.html`);
+      } else {
+        throw new Error(`❌ No se encontró ninguna plantilla. Buscada en BD y en:
+          1. ${TEMPLATE_PATH}
+          2. ${ALT_TEMPLATE_PATH}`);
+      }
+      templateHtml = await fs.readFile(templatePath, "utf8");
     }
 
     // ========== PREPARAR DATOS ==========
@@ -147,10 +187,19 @@ export async function generateAndUploadPdf({
     if (!dataObjects.LOGO_URL) {
       dataObjects.LOGO_URL = "https://storage.googleapis.com/logyser-recibo-public/logo.png";
     }
+    dataObjects.logo_src = dataObjects.LOGO_URL;
+
+    // Metadatos de formato (de Maestro_Plantillas o defaults)
+    dataObjects.CODIGO_FORMATO = dataObjects.CODIGO_FORMATO || templateMeta.codigo_formato || "";
+    dataObjects.codigo_formato = dataObjects.CODIGO_FORMATO;
+    dataObjects.VERSION_FORMATO = dataObjects.VERSION_FORMATO || templateMeta.version_formato || "2";
+    dataObjects.version_formato = dataObjects.VERSION_FORMATO;
+    dataObjects.FECHA_VERSION = dataObjects.FECHA_VERSION || templateMeta.fecha_version || "26/11/2026";
+    dataObjects.fecha_formato = dataObjects.FECHA_VERSION;
 
     // ========== RENDERIZAR HTML ==========
     console.log(`🔄 Renderizando plantilla...`);
-    const html = await renderHtmlFromTemplate(templatePath, dataObjects);
+    const html = replacePlaceholders(templateHtml, dataObjects);
     console.log(`✅ Plantilla renderizada`);
 
     // ========== GENERAR PDF ==========
