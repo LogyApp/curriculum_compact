@@ -33,8 +33,8 @@ window.clearSignature = function () {
 /* ── Visual state ────────────────────────────────────────────────────────── */
 function _applyCanvasState(editable) {
     if (!signatureCanvas) return;
-    signatureCanvas.style.cursor  = editable ? 'crosshair' : 'default';
-    signatureCanvas.style.opacity = editable ? '1' : '0.92';
+    signatureCanvas.style.cursor  = editable ? 'crosshair' : 'pointer';
+    signatureCanvas.style.opacity = editable ? '1' : '0.95';
 
     const wrapper = signatureCanvas.closest('.signature-wrapper');
     if (wrapper) {
@@ -42,10 +42,41 @@ function _applyCanvasState(editable) {
         wrapper.style.borderColor = editable ? ''         : 'var(--green)';
     }
 
-    // Hide "Limpiar firma" button when an existing firma is shown (read-only)
+    // Keep actions visible always, toggle button text and visual badge
     const actions = signatureCanvas.closest('.form-section-body')
                   ?.querySelector('.signature-actions');
-    if (actions) actions.style.display = editable ? '' : 'none';
+    if (actions) actions.style.display = '';
+
+    const btnClear = actions?.querySelector('button') || document.getElementById('btn-clear-signature');
+    const badge = document.getElementById('firma-existente-badge');
+
+    if (btnClear) {
+        if (editable) {
+            btnClear.innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 6h18" />
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                </svg>
+                Limpiar firma`;
+            btnClear.className = 'btn btn-ghost btn-sm';
+            btnClear.title = 'Limpiar trazo para volver a firmar';
+        } else {
+            btnClear.innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                </svg>
+                Cambiar / Corregir firma`;
+            btnClear.className = 'btn btn-outline btn-sm';
+            btnClear.title = 'Haz clic para borrar esta firma y registrar una nueva';
+        }
+    }
+
+    if (badge) {
+        badge.style.display = editable ? 'none' : 'flex';
+    }
 }
 
 /* ── Setup ───────────────────────────────────────────────────────────────── */
@@ -142,7 +173,10 @@ function _loadFirmaDirectly(url) {
 /* ── Drawing ─────────────────────────────────────────────────────────────── */
 function _startDrawing(e) {
     e.preventDefault();
-    if (_firmaReadOnly) return;
+    if (_firmaReadOnly) {
+        // Unlock on click/touch so employee can redraw right away
+        clearSignature();
+    }
     drawingSignature = true;
     const pos = _getCoords(e);
     signatureCtx.beginPath();

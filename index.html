@@ -522,11 +522,15 @@
             <div class="form-section">
               <div class="form-section-hd">Firma digital <span class="required">*</span></div>
               <div class="form-section-body">
+                <div id="firma-existente-badge" class="firma-badge" style="display:none;">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:1px;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                  <span>Esta es tu firma registrada actualmente. Si deseas corregirla o hacer una nueva, haz clic en <strong>Cambiar / Corregir firma</strong> o toca el recuadro.</span>
+                </div>
                 <div class="signature-wrapper">
                   <canvas id="signatureCanvas"></canvas>
                 </div>
                 <div class="signature-actions">
-                  <button type="button" class="btn btn-ghost btn-sm" onclick="clearSignature()">
+                  <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-signature" onclick="clearSignature()">
                     <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"
                       stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M3 6h18" />

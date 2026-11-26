@@ -1505,6 +1505,20 @@ app.post("/api/hv/registrar", async (req, res) => {
       } catch (error) {
         console.error(`❌ Error procesando firma en firmas-images: ${error.message}`);
       }
+    } else if (idAspirante) {
+      // Si el aspirante ya tenía firma y no la cambió, mantener la existente para el PDF
+      try {
+        const [existingFirma] = await pool.query(
+          `SELECT firma_url FROM Dynamic_hv_aspirante WHERE id_aspirante = ? LIMIT 1`,
+          [idAspirante]
+        );
+        if (existingFirma && existingFirma[0] && existingFirma[0].firma_url) {
+          aspiranteData.FIRMA_URL = existingFirma[0].firma_url;
+          console.log(`ℹ️ Firma existente mantenida para PDF: ${aspiranteData.FIRMA_URL}`);
+        }
+      } catch (err) {
+        console.warn(`⚠️ Error consultando firma existente: ${err.message}`);
+      }
     }
 
     // ========== 8. GENERAR Y SUBIR PDF (DENTRO DEL CICLO DE LA PETICIÓN) ==========
@@ -1557,7 +1571,11 @@ app.post("/api/hv/registrar", async (req, res) => {
         await pool.query(
           `INSERT INTO Dynamic_hv_documentos
             (id_aspirante, id_config_doc, gcs_path, estado, fuente, observaciones)
-          VALUES (?, ?, ?, ?, ?, NULL)`,
+          VALUES (?, ?, ?, ?, ?, NULL)
+          ON DUPLICATE KEY UPDATE
+            gcs_path = VALUES(gcs_path),
+            estado = 'Aprobado',
+            fecha_actualizacion = NOW()`,
           [idAspirante, 30, pdfResult.destName, 'Aprobado', 'Sistema']
         );
         console.log(`✅ Registro de documento HV completado exitosamente.`);

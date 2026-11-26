@@ -31,7 +31,13 @@ async function renderHtmlFromTemplate(templatePath, data) {
 async function htmlToPdfBuffer(html) {
   console.log("🚀 Iniciando Puppeteer...");
   const browser = await puppeteer.launch({
-    args: ["--no-sandbox", "--disable-setuid-sandbox"],
+    args: [
+      "--no-sandbox",
+      "--disable-setuid-sandbox",
+      "--disable-dev-shm-usage",
+      "--disable-gpu",
+      "--no-zygote"
+    ],
     headless: "new"  // Usar nuevo headless mode
   });
 
@@ -88,11 +94,11 @@ export async function generateAndUploadPdf({
       try {
         console.log(`🧹 Buscando PDFs antiguos para: ${identificacion}`);
 
-        // NUEVO: Buscar archivos con el patrón {identificacion}.HV.*.pdf
-        const [files] = await bucket.getFiles();
+        // NUEVO: Buscar archivos con el prefijo ${identificacion}/
+        const [files] = await bucket.getFiles({ prefix: `${identificacion}/` });
 
         // Filtrar archivos que coincidan con el patrón
-        const pattern = new RegExp(`^${identificacion}\\.HV\\.\\d+\\.pdf$`);
+        const pattern = new RegExp(`^${identificacion}/${identificacion}\\.HV\\..*\\.pdf$`);
         const oldPdfFiles = files.filter(file => pattern.test(file.name));
 
         if (oldPdfFiles.length > 0) {
@@ -223,6 +229,7 @@ export async function generateAndUploadPdf({
     throw error;
   }
 }
+
 // ==========================================
 //  FUNCIONES AUXILIARES ADICIONALES
 // ==========================================

@@ -17,6 +17,7 @@ function buildPreview() {
     const ciudadResid = [v('ciudad_residencia'), v('departamento_residencia')].filter(Boolean).join(' — ');
     const lugarNacimiento = [v('ciudad_nacimiento'), v('departamento_nacimiento'), v('pais_nacimiento')].filter(Boolean).join(' — ');
     const fotoUrl = (document.getElementById('hidden_foto_public_url')?.value || '').trim();
+    const firmaPreview = sessionStorage.getItem('firma_temp') || sessionStorage.getItem('firma_url_db') || '';
 
     const renderLista = (items, fn, empty = 'No registrado') => {
         if (!Array.isArray(items) || items.length === 0) {
@@ -45,6 +46,7 @@ function buildPreview() {
 
     const bloqueDatos = seccion('Datos personales', undefined, `
         ${fotoUrl ? `<div style="padding:12px 16px;border-bottom:1px solid var(--border)"><img src="${fotoUrl}" alt="Foto" style="height:80px;border-radius:var(--r-lg);border:1px solid var(--border)"></div>` : ''}
+        ${firmaPreview ? `<div style="padding:12px 16px;border-bottom:1px solid var(--border)"><span class="preview-label" style="display:block;margin-bottom:6px;font-size:12px;color:var(--text-mid)">Firma confirmada:</span><img src="${firmaPreview}" alt="Firma" style="max-height:55px;border:1px solid var(--border);border-radius:var(--r);background:#ffffff;padding:4px"></div>` : ''}
         ${row('Nombre completo', nombreCompleto)}
         ${row('Identificación', v('identificacion'))}
         ${row('Fecha nacimiento', v('fecha_nacimiento'))}
